@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Lövhə Təhlükəsizlik Sistemi</title>
+<style>
+:root{--c:#3da9ff;--red:#ff4d5e;--green:#35e08a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:min(.8333vw,1.48vh)}
+body{min-height:100vh;background:radial-gradient(ellipse at 45% 30%,#12335c,#071629 65%) #071629;color:#eaf4ff;font-family:"Segoe UI",system-ui,Arial,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+body.denied{--c:var(--red)} body.ok{--c:var(--green)}
+body::after{content:"";position:fixed;left:0;right:0;height:8rem;top:-8rem;background:linear-gradient(transparent,#3da9ff18);animation:scan 7s linear infinite;pointer-events:none}
+@keyframes scan{to{top:100%}}
+header{display:flex;align-items:center;gap:1.2rem;padding:1.5rem 2rem;border-bottom:1px solid #3da9ff44}
+header svg{width:3.6rem;fill:none;stroke:var(--c);stroke-width:2;filter:drop-shadow(0 0 8px var(--c))}
+h1{font-size:2.1rem;letter-spacing:.06em;flex:1}
+.status{display:flex;align-items:center;gap:.8rem;font-size:1.3rem;font-weight:700;border:2px solid var(--c);border-radius:3rem;padding:.7rem 1.5rem;transition:.4s}
+.status i{width:1rem;height:1rem;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+main{flex:1;display:grid;grid-template-columns:20rem 32rem 1fr 25rem;gap:1.5rem;padding:2rem;align-items:stretch}
+.box{background:#0b213dcc;border:1px solid #3da9ff55;border-radius:1.2rem;box-shadow:0 0 30px #3da9ff1f;padding:1.6rem}
+.clock{align-self:start;text-align:center}
+#time{font-size:5.4rem;font-weight:300;font-variant-numeric:tabular-nums;text-shadow:0 0 20px var(--c)}
+#sec{font-size:2rem;color:var(--c)}
+#date{font-size:1.4rem;line-height:1.6;color:#a9c8e8}
+.lock{align-self:center;border-color:var(--c);transition:.4s;text-align:center;padding:2.5rem 2rem}
+.lock>svg{width:5rem;fill:none;stroke:var(--c);stroke-width:1.8;transition:.4s}
+h2{font-size:1.9rem;line-height:1.35;margin:1rem 0 1.8rem}
+.field{display:flex;gap:.6rem}
+input{flex:1;min-width:0;background:#061426;border:2px solid #3da9ff77;border-radius:.8rem;color:#fff;font:inherit;font-size:1.4rem;padding:1rem}
+input:focus{outline:0;border-color:var(--c);box-shadow:0 0 18px var(--c)}
+button{font:inherit;font-weight:700;font-size:1.4rem;border:0;border-radius:.8rem;background:#1769c2;color:#fff;min-width:4rem;min-height:4rem;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.95)} button:focus-visible{outline:3px solid #fff}
+#eye{background:#143456;font-size:1.1rem;padding:0 .8rem}
+#enter{width:100%;margin-top:1rem;font-size:1.7rem;padding:1.1rem}
+#msg{min-height:6rem;display:grid;place-items:center;margin-top:1.2rem;font-size:1.6rem;font-weight:700;color:var(--c)}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+.stage{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:38rem}
+.stage>svg{position:absolute;width:100%;height:100%;overflow:visible}
+.door{transition:transform 1.2s ease}
+.ok .dl{transform:translateX(-95px)} .ok .dr{transform:translateX(95px)}
+.glow{opacity:0;transition:opacity 1s} .ok .glow{opacity:.55}
+#guard,#guard g[class]{transition:transform .8s cubic-bezier(.35,1.25,.5,1)}
+/* Qoruyucunun pozaları: başlanğıc, STOP, qarşılama */
+.ua-l{transform:rotate(-6deg)} .fa-l{transform:rotate(-30deg)}
+.ua-r{transform:rotate(6deg)} .fa-r{transform:rotate(30deg)}
+#guard{transform-origin:200px 640px;transform:scaleX(.96)}
+.denied #guard{transform:scale(1.05)}
+.denied .ua-l{transform:rotate(12deg)} .denied .fa-l{transform:rotate(-8deg)}
+.denied .ua-r{transform:rotate(-5deg)} .denied .fa-r{transform:rotate(-172deg)}
+.denied .hand-r{transform:scale(1.6)}
+.ok #guard{transform:translateX(35px) rotate(-3deg)}
+.ok .ua-l{transform:rotate(32deg)} .ok .fa-l{transform:rotate(20deg)}
+.ok .ua-r{transform:rotate(-12deg)} .ok .fa-r{transform:rotate(88deg)}
+.ok .hand-l{transform:scale(1.25)}
+.hw{display:flex;flex-direction:column;min-height:0}
+.hw h3{font-size:1.7rem;margin-bottom:1.2rem}
+ul{list-style:none;margin-top:1.2rem;overflow-y:auto;flex:1;height:0;min-height:18rem}
+li{display:flex;gap:.8rem;align-items:center;background:#102d51;border-left:4px solid #3da9ff;border-radius:.6rem;padding:.7rem .7rem .7rem 1rem;margin-bottom:.7rem;font-size:1.3rem}
+li span{flex:1;overflow-wrap:anywhere}
+li button{background:#7d2634}
+#empty{color:#8fb0d4;text-align:center;font-size:1.2rem;margin-top:1rem}
+@media(max-width:1100px){html{font-size:14px}header{flex-wrap:wrap}main{grid-template-columns:1fr;padding:1rem}ul{height:auto}}
+@media(prefers-reduced-motion:reduce){*,body::after{animation:none!important;transition:none!important}}
+.next{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:1.2rem 2rem 0;padding:.8rem 1.6rem;text-align:center}
+.next label{font-size:1.5rem;font-weight:700;letter-spacing:.08em}
+.row{display:flex;gap:.6rem;width:min(100%,50rem)}
+.row button{padding:0 1.5rem}
+#lessonShow{background:none;font-size:3rem;line-height:1.2;color:var(--c);text-shadow:0 0 18px var(--c);max-width:100%;overflow-wrap:anywhere;padding:0 1rem}
+.next [hidden]{display:none}
+@media(max-width:1100px){.next{margin:1rem 1rem 0}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.500 9 8 11 4.500-2 8-6 8-11V5z"/><path d="m8 12 3 3 5-6"/></svg>
+  <h1>SMART LÖVHƏ TƏHLÜKƏSİZLİK SİSTEMİ</h1>
+  <div class="status"><i></i><span id="state">SİSTEM AKTİVDİR</span></div>
+</header>
+<div class="box next">
+  <label for="lesson">SONRAKI DƏRS</label>
+  <div class="row" id="lessonEdit">
+    <input id="lesson" placeholder="Dərsin adını yazın" maxlength="60" autocomplete="off">
+    <button id="lessonOk">Təsdiqlə</button>
+  </div>
+  <button id="lessonShow" title="Dəyişmək üçün toxunun" hidden></button>
+</div>
+<main>
+  <section class="box clock">
+    <div><span id="time">00:00</span> <span id="sec">00</span></div>
+    <div id="date"></div>
+  </section>
+
+  <section class="box lock">
+    <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path id="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <h2>İçəri daxil olmaq üçün şifrəni yaz!</h2>
+    <div class="field" id="field">
+      <input id="pass" type="password" placeholder="Şifrə" autocomplete="off" aria-label="Şifrə">
+      <button id="eye">Göstər</button>
+    </div>
+    <button id="enter">ENTER</button>
+    <div id="msg" role="status"></div>
+  </section>
+
+  <section class="stage" aria-label="Mühafizəçi">
+  <svg viewBox="-40 40 480 620" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <linearGradient id="skin" x1="0" x2="1"><stop stop-color="#8d5a43"/><stop offset=".45" stop-color="#d09a7a"/><stop offset="1" stop-color="#885540"/></linearGradient>
+      <linearGradient id="cloth" x1="0" x2="1"><stop stop-color="#080a0e"/><stop offset=".45" stop-color="#252c38"/><stop offset="1" stop-color="#07090d"/></linearGradient>
+    </defs>
+    <!-- qapı -->
+    <rect class="glow" x="10" y="60" width="380" height="580" fill="#35e08a"/>
+    <clipPath id="frame"><rect x="10" y="60" width="380" height="580"/></clipPath>
+    <g clip-path="url(#frame)" fill="#0c294b" stroke="#3da9ff" stroke-opacity=".5" stroke-width="2">
+      <rect class="door dl" x="10" y="60" width="190" height="580"/>
+      <rect class="door dr" x="200" y="60" width="190" height="580"/>
+    </g>
+    <ellipse cx="200" cy="646" rx="150" ry="12" fill="#0008"/>
+    <g id="guard" stroke="#48698f" stroke-width="1.5">
+      <!-- ayaqlar və çəkmələr -->
+      <path fill="url(#cloth)" d="M138 390H262L268 500 258 620H214L200 450 186 620H142L132 500Z"/>
+      <path fill="#05070a" d="M142 612h44l2 30h-62q0-18 16-30zM214 612h44q16 12 16 30h-62z"/>
+      <!-- gövdə -->
+      <path fill="url(#cloth)" d="M172 160Q120 170 98 196L128 290 138 398H262L272 290 302 196Q280 170 228 160Z"/>
+      <path fill="#11151c" d="M150 178l24-10q26 26 52 0l24 10 14 62-8 134H144l-8-134Z"/>
+      <g fill="url(#cloth)"><rect x="142" y="240" width="116" height="30" rx="7"/><rect x="144" y="275" width="112" height="30" rx="7"/><rect x="146" y="310" width="108" height="30" rx="7"/></g>
+      <rect x="144" y="206" width="112" height="28" rx="4" fill="#05070a"/>
+      <text x="200" y="227" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1.5" fill="#fff" stroke="none">SECURITY</text>
+      <path fill="#05070a" d="M136 374h128v22H136z"/><path fill="#59636f" d="M188 376h24v18h-24z"/>
+      <!-- boyun və keçəl baş -->
+      <path fill="url(#skin)" stroke="none" d="M176 128h48l5 40q-29 24-58 0z"/>
+      <g fill="url(#skin)" stroke="none"><ellipse cx="160" cy="104" rx="7" ry="13"/><ellipse cx="240" cy="104" rx="7" ry="13"/><path d="M161 96C159 30 241 30 239 96Q240 130 221 148Q200 162 179 148Q160 130 161 96Z"/></g>
+      <path fill="#3b241d" opacity=".35" stroke="none" d="M167 119q8 17 21 13h24q13 4 21-13-4 40-33 40t-33-40z"/>
+      <g fill="none" stroke="#35211a" stroke-width="3.500" stroke-linecap="round"><path d="M173 92l19 4M227 92l-19 4M188 137q12-3 24 0"/><path d="M178 102h11M211 102h11" stroke-width="4"/><path d="M200 101l-5 20h9" stroke-width="1.800"/></g>
+      <!-- gün eynəyi -->
+      <g stroke="#8fb6dd" stroke-width="1.5" fill="#05070a"><path d="M170 96H196L194 108Q190 113 182 113Q172 113 170 102ZM204 96H230V102Q228 113 218 113Q210 113 206 108Z"/><path fill="none" stroke="#05070a" stroke-width="3" d="M196 99q4-3 8 0M170 98l-9 3M230 98l9 3"/><path fill="none" stroke="#fff" stroke-opacity=".45" d="M175 100l8-1M209 100l8-1"/></g>
+      <!-- qollar: JavaScript sağ və sol qolu buraya çəkir -->
+      <g id="arms"></g>
+    </g>
+  </svg>
+  </section>
+
+  <section class="box hw">
+    <h3>EV TAPŞIRIQLARI</h3>
+    <div class="field">
+      <input id="task" placeholder="Tapşırığı yazın" maxlength="200" aria-label="Yeni ev tapşırığı">
+      <button id="add" aria-label="Əlavə et">+</button>
+    </div>
+    <ul id="list"></ul>
+    <div id="empty">Hələ tapşırıq yoxdur. Yazın və + düyməsini basın.</div>
+  </section>
+</main>
+<script>
+// ===== DEMO ŞİFRƏ: buradan dəyişin =====
+const DEMO_PASSWORD = "1234";
+
+const $ = id => document.getElementById(id);
+
+// Hər qol: çiyin -> dirsək -> əl (ayrıca animasiya olunur)
+const limb = (len, w) => `<path d="M0 0V${len}" stroke="#48698f" stroke-width="${w+3}" stroke-linecap="round"/><path d="M0 0V${len}" stroke="#141922" stroke-width="${w}" stroke-linecap="round"/>`;
+const arm = (s, x, m) => `<g transform="translate(${x} 205)"><g class="ua-${s}">${limb(105,46)}<g transform="translate(0 105)"><g class="fa-${s}">${limb(90,34)}<g transform="translate(0 93)"><g class="hand-${s}"><g transform="scale(${m} 1)" fill="#0b0e13" stroke="#6283aa" stroke-width="1.2"><path d="M-15 -4H15L16 23H-16Z"/><rect x="-16" y="18" width="7.500" height="23" rx="3.500"/><rect x="-8" y="20" width="7.500" height="29" rx="3.500"/><rect x="0" y="20" width="7.500" height="30" rx="3.500"/><rect x="8" y="18" width="7.500" height="25" rx="3.500"/><path d="M13 0q17 7 13 24-7 3-10-12z"/></g></g></g></g></g></g></g>`;
+$("arms").innerHTML = arm("l",115,1) + arm("r",285,-1);
+
+/* Saat və tarix */
+const DAYS = ["Bazar","Bazar ertəsi","Çərşənbə axşamı","Çərşənbə","Cümə axşamı","Cümə","Şənbə"];
+const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"];
+function tick(){
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  $("time").textContent = p(d.getHours()) + ":" + p(d.getMinutes());
+  $("sec").textContent = p(d.getSeconds());
+  $("date").innerHTML = `${DAYS[d.getDay()]}<br>${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+tick(); setInterval(tick, 1000);
+
+/* Şifrə və vəziyyətlər: "", "denied", "ok" */
+let timer;
+function setState(s){
+  clearTimeout(timer);
+  document.body.className = s;
+  $("state").textContent = {"":"SİSTEM AKTİVDİR", denied:"GİRİŞ QADAĞANDIR", ok:"GİRİŞƏ İCAZƏ VERİLDİ"}[s];
+  $("msg").textContent = {"":"", denied:"⚠ Şagird, lövhəyə icazəsiz toxunma!", ok:"✔ Xoş gəlmisiniz, buyurun keçin!"}[s];
+  $("shackle").setAttribute("d", s === "ok" ? "M8 10V6a4 4 0 0 1 8-1" : "M8 10V7a4 4 0 0 1 8 0v3");
+  if (s) timer = setTimeout(() => setState(""), s === "ok" ? 10000 : 6000);
+}
+function check(){
+  const v = $("pass").value;
+  if (!v) { $("pass").focus(); return; }
+  setState(v === DEMO_PASSWORD ? "ok" : "denied");
+  $("pass").value = ""; $("pass").type = "password"; $("eye").textContent = "Göstər";
+  if (v !== DEMO_PASSWORD) {
+    const f = $("field");
+    f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    $("pass").focus();
+  }
+}
+$("enter").onclick = check;
+$("pass").onkeydown = e => { if (e.key === "Enter" && !e.repeat) check(); };
+$("pass").oninput = () => { if (document.body.className) setState(""); };
+$("eye").onclick = () => {
+  const show = $("pass").type === "password";
+  $("pass").type = show ? "text" : "password";
+  $("eye").textContent = show ? "Gizlət" : "Göstər";
+};
+
+/* Ev tapşırıqları (brauzerdə yadda saxlanılır) */
+let tasks = [];
+try { const t = JSON.parse(localStorage.getItem("evTapsiriqlari")); if (Array.isArray(t)) tasks = t; } catch (e) {}
+function render(){
+  $("list").textContent = "";
+  tasks.forEach((text, i) => {
+    const li = document.createElement("li"), span = document.createElement("span"), del = document.createElement("button");
+    span.textContent = text;
+    del.textContent = "−"; del.setAttribute("aria-label", "Sil: " + text);
+    del.onclick = () => { tasks.splice(i, 1); save(); };
+    li.append(span, del); $("list").append(li);
+  });
+  $("empty").hidden = tasks.length > 0;
+}
+function save(){
+  try { localStorage.setItem("evTapsiriqlari", JSON.stringify(tasks)); } catch (e) {}
+  render();
+}
+function addTask(){
+  const v = $("task").value.trim();
+  if (v) { tasks.push(v); $("task").value = ""; save(); $("list").scrollTop = $("list").scrollHeight; }
+  $("task").focus();
+}
+$("add").onclick = addTask;
+$("task").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) addTask(); };
+render();
+
+/* Sonrakı dərs: təsdiqdən sonra böyük yazılır, dəyişmək üçün adına toxunun */
+function showLesson(){
+  const v = $("lesson").value.trim();
+  $("lessonShow").textContent = v.toLocaleUpperCase("az");
+  $("lessonShow").hidden = !v;
+  $("lessonEdit").hidden = !!v;
+  try { localStorage.setItem("sonrakiDers", v); } catch (e) {}
+}
+$("lessonOk").onclick = showLesson;
+$("lesson").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); showLesson(); } };
+$("lessonShow").onclick = () => { $("lessonShow").hidden = true; $("lessonEdit").hidden = false; $("lesson").focus(); };
+try { $("lesson").value = localStorage.getItem("sonrakiDers") || ""; } catch (e) {}
+showLesson();
+</script>
+</body>
+</html>
